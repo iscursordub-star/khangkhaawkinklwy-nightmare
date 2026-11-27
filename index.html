@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="th"><head><meta charset="utf-8"><title>ค้างคาวกินกล้วย — บ้านระนาดผี</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#000;--fg:#e8e2d6;--ac:#b3202a;--gold:#d9b36a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -61,6 +61,106 @@ button:active{background:var(--ac)}button:disabled{opacity:.4}
 .seg{display:flex;gap:6px}.seg button{padding:7px 12px}
 #fade,#fl{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 1.5s}
 #fl{background:#fff;transition:opacity .15s}
+
+/* ===== Responsive layout: phone, tablet and desktop ===== */
+:root { --vh: 100dvh; }
+html, body { width:100%; min-width:0; min-height:0; height:100%; height:var(--vh); }
+canvas { width:100%; height:100%; display:block; }
+button, .lk { min-height:42px; box-sizing:border-box; }
+.ov {
+  box-sizing:border-box;
+  width:100%;
+  max-width:100%;
+  min-height:100%;
+  min-height:var(--vh);
+  padding:
+    max(14px, env(safe-area-inset-top, 0px))
+    max(14px, env(safe-area-inset-right, 0px))
+    max(14px, env(safe-area-inset-bottom, 0px))
+    max(14px, env(safe-area-inset-left, 0px));
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+}
+#start, #note, #ch, #end, #dfc, #mp, #lp, #c6, #kp, #c2, #pg, #lq {
+  width:100%;
+  align-items:stretch;
+}
+#start { justify-content:flex-start; }
+#start > * { width:min(760px,100%); margin-left:auto; margin-right:auto; }
+#start h2, .ov h2 { width:min(760px,100%); margin-left:auto; margin-right:auto; }
+#start p, .ov > p { width:min(760px,100%); margin-left:auto; margin-right:auto; }
+#start button, #start .lk, #pg button, #mp button, #set button {
+  width:100%;
+  max-width:760px;
+  margin-left:auto;
+  margin-right:auto;
+}
+#pg, #mp { justify-content:flex-start; }
+#pgh { overflow-x:auto; padding-bottom:4px; }
+#pgh button { flex:0 0 auto; width:auto; min-width:max-content; }
+#pgc { width:min(760px,100%); margin:0 auto; }
+#pgc > div { flex-wrap:wrap; }
+#pgc span { min-width:0; overflow-wrap:anywhere; }
+#pgi { overflow-wrap:anywhere; }
+#dlg { max-height:42vh; overflow-y:auto; }
+#sp { width:min(760px,100%); max-height:calc(var(--vh) - 20px); }
+#sbody { min-height:0; }
+#stabs { scrollbar-width:thin; }
+#act, #tor, #fire, #fs, #gear, #pgb { z-index:7; }
+#joy { touch-action:none; }
+#plh { max-width:calc(100vw - 24px); white-space:normal; text-align:center; }
+#obj, #sub { max-width:calc(100vw - 24px); overflow-wrap:anywhere; }
+#obj { right:150px; }
+#sub { right:12px; }
+#tm, #tm3 { max-width:100vw; padding:0 8px; box-sizing:border-box; }
+#rg { max-height:calc(var(--vh) - 12px); }
+#rgp { height:min(34vh,34dvh); min-height:110px; }
+#rg button { min-height:44px; }
+@media (max-width: 700px) {
+  button { padding:11px 12px; font-size:15px; }
+  .ov { gap:9px; }
+  #start { gap:9px; }
+  #start h2 { font-size:21px; }
+  #start p { font-size:14px; line-height:1.55; }
+  #obj { top:calc(7px + env(safe-area-inset-top,0px)); right:112px; font-size:12px; }
+  #inv { right:92px; font-size:16px; }
+  #hpw { top:calc(30px + env(safe-area-inset-top,0px)); font-size:12px; }
+  #hp { width:min(130px,34vw); }
+  #fs { right:56px; font-size:18px; }
+  #gear { right:8px; font-size:18px; }
+  #act { right:10px; bottom:calc(82px + env(safe-area-inset-bottom,0px)); }
+  #tor { right:10px; bottom:calc(18px + env(safe-area-inset-bottom,0px)); }
+  #fire { right:10px; bottom:calc(142px + env(safe-area-inset-bottom,0px)); }
+  #joy { left:calc(14px + env(safe-area-inset-left,0px)); bottom:calc(14px + env(safe-area-inset-bottom,0px)); width:116px; height:116px; }
+  #tm, #tm3 { top:calc(112px + env(safe-area-inset-top,0px)); font-size:clamp(32px,10vw,48px); }
+  #dlg { width:calc(100vw - 16px); left:8px; transform:none; bottom:calc(8px + env(safe-area-inset-bottom,0px)); padding:9px; }
+  #dt { font-size:15px; }
+  #rg { width:calc(100vw - 16px); }
+  #rgp { height:30vh; height:30dvh; }
+  #rgb button { padding:10px 0; font-size:16px; }
+  #plh { bottom:calc(6px + env(safe-area-inset-bottom,0px)); font-size:11px; }
+}
+@media (max-width: 380px) {
+  #obj { right:100px; font-size:11px; }
+  #inv { right:78px; }
+  #joy { width:104px; height:104px; }
+  #hp { width:28vw; }
+  #pgh button { padding:8px 9px; font-size:13px; }
+}
+@media (min-width: 900px) {
+  #start { justify-content:center; }
+  #start > * { max-width:820px; }
+  #start p { font-size:16px; }
+  #joy { display:none !important; }
+  #act, #tor, #fire { min-width:112px; }
+  #pg, #mp { align-items:center; }
+  #pgc { max-height:55vh; overflow-y:auto; }
+}
+/* Respect reduced motion without changing game logic. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior:auto !important; transition-duration:.01ms !important; }
+}
+
 </style></head><body>
 <div id="obj" class="f"></div><div id="sub" class="f"></div><div id="inv"></div><div id="tm"></div>
 <div id="rot" class="ov" style="display:none;z-index:99;background:#000;align-items:center;text-align:center"><h2>📱 ↻</h2><p>กรุณาหมุนจอเป็นแนวนอน
@@ -99,7 +199,16 @@ const TQ=[];let TID=1;window.setTimeout=(f,ms)=>{const id=TID++;TQ.push({id,f,t:
 function tqTick(dt){TQ.forEach(q=>q.t-=dt);TQ.filter(q=>q.t<=0).forEach(q=>{const i=TQ.indexOf(q);if(i>=0){TQ.splice(i,1);try{q.f()}catch(e){console.error(e)}}})}
 const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));document.body.prepend(R.domElement);
 const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(72,1,.05,90);C.rotation.order='YXZ';S.add(C);
-function rs(){R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()}rs();addEventListener('resize',rs);
+function rs(){
+  const w=Math.max(1,Math.floor(window.visualViewport?.width||window.innerWidth));
+  const h=Math.max(1,Math.floor(window.visualViewport?.height||window.innerHeight));
+  document.documentElement.style.setProperty('--vh',h+'px');
+  R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();
+}
+rs();
+addEventListener('resize',rs,{passive:true});
+addEventListener('orientationchange',()=>setTimeout(rs,120),{passive:true});
+if(window.visualViewport){visualViewport.addEventListener('resize',rs,{passive:true});visualViewport.addEventListener('scroll',rs,{passive:true});}
 S.background=new THREE.Color(0x020204);S.fog=new THREE.Fog(0x020204,5,28);
 const AMB=new THREE.AmbientLight(0x3a4a77,.3);S.add(AMB);
 const moon=new THREE.DirectionalLight(0x99aaff,0);moon.position.set(-10,20,-20);S.add(moon);
@@ -794,8 +903,9 @@ function pgOpen(){$('pg').style.display='flex';pgSel=null;pgRender()}
 function pgRender(){const h=$('pgh'),c=$('pgc'),i=$('pgi');h.innerHTML='';c.innerHTML='';
 ['👥 ออนไลน์','🔗 เพื่อน','📜 ล่าสุด','✏️ ชื่อ'].forEach((t,k)=>{const b=document.createElement('button');b.textContent=t;if(k==pgTab)b.style.background='#b3202a';b.onclick=()=>{pgTab=k;pgSel=null;pgRender()};h.appendChild(b)});
 const bt=(t,f,par)=>{const x=document.createElement('button');x.textContent=t;x.onclick=f;(par||c).appendChild(x);return x};
+if(!PGR)bt('🔄 เชื่อมต่อ Playground อีกครั้ง',async()=>{i.textContent='กำลังเชื่อมต่อ...';await pgConnect();pgRender()});
 const ps=PGR?PGR.peers().filter(p=>!p.isMe&&p.presence.nm):[];
-if(pgTab==0){i.textContent=PGR?'ผู้เล่นออนไลน์ใน Playground ('+ps.length+' คน) — เชื่อมโยงเพื่อขอเป็นเพื่อน':'ยังไม่ได้เชื่อมต่อ Playground (ออฟไลน์)';
+if(pgTab==0){i.textContent=PGR?'🟢 เชื่อมต่อ Playground แล้ว · ผู้เล่นออนไลน์ '+ps.length+' คน — เชื่อมโยงเพื่อขอเป็นเพื่อน':'🔴 ยังไม่ได้เชื่อมต่อ Playground (ออฟไลน์)';
 ps.forEach(p=>{const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;justify-content:space-between;align-items:center';const s=document.createElement('span');s.textContent='👤 '+p.presence.nm+(isLinked(p.presence.cid)?' ✓ เชื่อมโยงแล้ว':'');row.appendChild(s);if(!isLinked(p.presence.cid))bt('🔗 เชื่อมโยง',()=>{pgLink(p.peer);pgClose()},row);c.appendChild(row)})}
 else if(pgTab==1){if(pgSel){const f=LINKS.find(l=>l.cid==pgSel);if(!f){pgSel=null;return pgRender()}const on=!!ps.find(p=>p.presence.cid==f.cid);
 i.textContent='ชื่อผู้เล่น: '+f.name+' · '+(on?'🟢 ออนไลน์ (อยู่ใน Playground)':'⚪ ออฟไลน์')+' · เชื่อมโยงเมื่อ '+new Date(f.t).toLocaleDateString(LOCALE());
