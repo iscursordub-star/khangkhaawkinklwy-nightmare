@@ -161,7 +161,12 @@ button, .lk { min-height:42px; box-sizing:border-box; }
   *, *::before, *::after { scroll-behavior:auto !important; transition-duration:.01ms !important; }
 }
 
-</style></head><body>
+
+/* Offline single-player edition */
+#offlineEditionTag{position:fixed;left:8px;top:calc(6px + env(safe-area-inset-top));z-index:9998;
+background:rgba(12,20,18,.78);color:#b9f6ca;border:1px solid rgba(120,220,150,.45);
+border-radius:999px;padding:5px 9px;font:600 11px/1.2 system-ui,sans-serif;pointer-events:none}
+</style></head><body><div id="offlineEditionTag">OFFLINE · SINGLE PLAYER</div>
 <div id="obj" class="f"></div><div id="sub" class="f"></div><div id="inv"></div><div id="tm"></div>
 <div id="rot" class="ov" style="display:none;z-index:99;background:#000;align-items:center;text-align:center"><h2>📱 ↻</h2><p>กรุณาหมุนจอเป็นแนวนอน
 เพื่อเล่นเกมนี้</p></div>
@@ -192,7 +197,18 @@ button, .lk { min-height:42px; box-sizing:border-box; }
 <div id="kp" class="ov"><h2>🔢 ประตูทางออก</h2><p>ใส่รหัส 4 ตัวจากเคสเรียงตามเลขเคส (1 → 4)</p><div id="kd">----</div><div id="kk"></div><button onclick="kpClose()">✖ ปิด</button></div>
 <div id="dlg"><div id="dn"></div><div id="dt"></div><div id="dg"><button id="dsk">⏩ ข้าม</button><button id="dnx">ถัดไป ▶</button></div></div>
 <div id="c2" class="ov"><h2>บ่ายแล้ว... ชาวบ้านแยกย้ายกันไปหมด</h2><p>บ้านหลังนั้นยังยืนเงียบอยู่ตรงหน้าคุณ แสงแดดสะท้อนหน้าต่างบานที่เคยมีเงาค้างคาว คุณจะทำอย่างไรต่อ?</p><div style="display:flex;flex-direction:column;gap:10px"><button onclick="c2pick(0)">🏚 อยู่บ้านหลังนี้ต่อ (เฝ้าบ้านครูทิพย์ต่อไป)</button><button onclick="c2pick(1)">🏨 ย้ายไปพักที่โรงแรมริมคลอง / อพาร์ตเมนต์หน้าตลาด</button></div></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* Offline-first Three.js loader: the first online launch caches Three.js locally. */
+(function(){
+  var KEY='batgame_three_r128_offline', code=null;
+  try{code=localStorage.getItem(KEY)}catch(e){}
+  if(code){
+    document.write('<script>'+code+'<\\/script>');
+  }else{
+    document.write("<script src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js' onload=\"try{fetch(this.src).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){try{localStorage.setItem('batgame_three_r128_offline',t)}catch(e){}})}catch(e){}\"><\\/script>");
+  }
+})();
+</script>
 <script>
 const $=i=>document.getElementById(i);
 const TQ=[];let TID=1;window.setTimeout=(f,ms)=>{const id=TID++;TQ.push({id,f,t:(ms||0)/1000});return id};window.clearTimeout=id=>{const i=TQ.findIndex(q=>q.id==id);if(i>=0)TQ.splice(i,1)};
@@ -776,14 +792,15 @@ list(url){return new Promise(resolve=>{let ws,t0=0,done=false,ck;const fin=r=>{i
 const st=Date.now();ck=setInterval(()=>{if(Date.now()-st>8000)fin(null)},500);
 ws.onopen=()=>{t0=Date.now();ws.send('{"t":"list"}')};ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}if(m.t=='rooms')fin({ping:Date.now()-t0,name:m.name,rooms:m.list,url})};ws.onerror=()=>fin(null);ws.onclose=()=>fin(null)})}};
 roomNS=WSNS;
+const OFFLINE_ONLY=true;
 // ---- ล็อบบี้ / เซิร์ฟเวอร์ ----
 const mpOn=()=>!!(mp&&mpStarted&&RM&&RM.peers().length>1);
 const pName=id=>{const q=RM.peers().find(x=>x.peer==id);return(q&&q.presence.nm)||('ผู้เล่น '+(RM.peers().map(p=>p.peer).sort().indexOf(id)+1))};
 const makePre4=()=>({code:[0,0,0,0].map(()=>1+Math.floor(Math.random()*9)),thin:Math.floor(Math.random()*5)});
-async function mpHost(){const code=Math.random().toString(36).slice(2,6),title=($('mpt')&&$('mpt').value.trim())||'ห้องของ Host',pub=!!($('mpv')&&$('mpv').value=='1');$('mps').textContent='กำลังเชื่อมต่อเซิร์ฟเวอร์...';
+async function mpHost(){if(OFFLINE_ONLY){$('mps').textContent='รุ่นออฟไลน์: เล่นคนเดียวได้ แต่ระบบ Multiplayer ปิดใช้งาน';return}const code=Math.random().toString(36).slice(2,6),title=($('mpt')&&$('mpt').value.trim())||'ห้องของ Host',pub=!!($('mpv')&&$('mpv').value=='1');$('mps').textContent='กำลังเชื่อมต่อเซิร์ฟเวอร์...';
 try{RM=await roomNS.join('bat-'+code,{host:1,pub,meta:{name:title,ch:'',started:0,bots:0}})}catch(e){$('mps').textContent=wsErr(e);return}
 mp={host:1,code,bots:0,pub,title,start:'1'};mpWire();RM.presence({r:'host',nm:PNAME,cid:CID}).catch(()=>{});mpRender()}
-async function mpJoin(url,code){code=(code||'').trim().toLowerCase();if(!/^[a-z0-9]{4}$/.test(code)){$('mps').textContent='โค้ดต้องเป็นตัวอักษร/ตัวเลข 4 ตัว';return}$('mps').textContent='กำลังเชื่อมต่อเซิร์ฟเวอร์...';
+async function mpJoin(url,code){if(OFFLINE_ONLY){$('mps').textContent='รุ่นออฟไลน์: ไม่สามารถเข้าร่วมห้อง Multiplayer ได้';return}code=(code||'').trim().toLowerCase();if(!/^[a-z0-9]{4}$/.test(code)){$('mps').textContent='โค้ดต้องเป็นตัวอักษร/ตัวเลข 4 ตัว';return}$('mps').textContent='กำลังเชื่อมต่อเซิร์ฟเวอร์...';
 try{RM=await roomNS.join('bat-'+code,{url})}catch(e){$('mps').textContent=wsErr(e);return}mp={host:0,code,bots:0};mpWire();RM.presence({r:'guest',nm:PNAME,cid:CID}).catch(()=>{});mpRender()}
 function mpWire(){RM.onPeers(()=>{const me=RM.peers().find(p=>p.isMe);if(me)myPeer=me.peer;mpRender();if(mp.host&&mp.auto&&!mpStarted&&RM.peers().length>=2){mp.start=mp.auto;mp.auto=null;mpStart();return}const hp=RM.peers().find(p=>p.presence.r=='host'),g=hp&&hp.presence.go;
 if(g&&!mp.host){if(!mpStarted){mp.lastN=g.n;mpBegin(g)}else if(g.n!==mp.lastN){mp.lastN=g.n;mpRun(g)}}})}
@@ -795,9 +812,9 @@ function mpRun(g){mpF=1;try{const c=g.c;if(c=='1'){toNight();st=0;c3=0;c4=0;c5=0
 function mpGone(msg){mpStarted=0;try{RM&&RM.leave()}catch(e){}RM=null;mp=null;$('mp').style.display='flex';$('mps').textContent=msg;$('mpb').innerHTML='';const k=setInterval(()=>{clearInterval(k);location.reload()},3000)}
 function mpKicked(){mpGone('🚫 คุณถูก Host เตะออกจากห้อง (กำลังรีเฟรชหน้า...)')}
 function mpClosed(){mpGone('ห้องถูกปิดเพราะ Host ออกจากเกม (กำลังรีเฟรชหน้า...)')}
-function mpOpen(){$('mp').style.display='flex';mpRender()}
+function mpOpen(){$('mp').style.display='flex';if(OFFLINE_ONLY){$('mps').textContent='รุ่นออฟไลน์: เล่นโหมดหลักได้ตามปกติ แต่สร้าง/เข้าร่วมห้อง Multiplayer ไม่ได้'}mpRender()}
 function mpClose(){$('mp').style.display='none'}
-async function mpSearch(){const box=$('mpr');box.textContent='🔎 กำลังค้นหาเซิร์ฟเวอร์ใกล้เคียง...';const urls=new Map();urls.set(WSURL(),'เซิร์ฟเวอร์นี้');
+async function mpSearch(){if(OFFLINE_ONLY){$('mpr').textContent='รุ่นออฟไลน์: ปิดการค้นหาห้อง Multiplayer';return}const box=$('mpr');box.textContent='🔎 กำลังค้นหาเซิร์ฟเวอร์ใกล้เคียง...';const urls=new Map();urls.set(WSURL(),'เซิร์ฟเวอร์นี้');
 try{const r=await fetch('/servers');if(r.ok)(await r.json()).forEach(x=>urls.set(x.url,x.name||x.url))}catch(e){}
 try{JSON.parse(localStorage.getItem('batSV')||'[]').forEach(u=>urls.set(u,u))}catch(e){}
 const res=(await Promise.all([...urls].map(async([u,n])=>{const r=await WSNS.list(u);return r&&{...r,label:n}}))).filter(Boolean).sort((a,b)=>a.ping-b.ping);
@@ -863,7 +880,7 @@ function pgInit(){st=99;c3='G';c4=0;c5=0;c6=0;pg=1;curCh='pg';chose=7;HP=100;['c
 S.background.set(0x24324e);S.fog.color.set(0x24324e);S.fog.far=70;AMB.intensity=.55;moon.intensity=.5;
 P.x=724+(Math.random()-.5)*6;P.z=7+Math.random()*3;P.y=baseY=1.6;yaw=0;pitch=0;torchOn=1;torch();
 clkShow('🛝 Playground');obj('เดินเล่นและพบผู้เล่นคนอื่น · เล็งใกล้ผู้เล่นแล้วกด E เพื่อเชื่อมโยง · เมนู: ปุ่ม 🛝 หรือกด M');say('ยินดีต้อนรับสู่ Playground — ที่นี่เห็นผู้เล่นคนอื่นแบบเปิด คุณคือ “'+PNAME+'”',6000);$('pgb').style.display='block';pgConnect()}
-async function pgConnect(){PGR=null;for(let n=1;n<=6;n++){try{PGR=await roomNS.join('pg-'+n,{});break}catch(e){if(e&&e.code=='full')continue;say('⚠ เชื่อมต่อ Playground ไม่ได้ — เล่นแบบออฟไลน์ (ไม่เห็นผู้เล่นอื่น)',6000);return}}
+async function pgConnect(){PGR=null;if(OFFLINE_ONLY){say('🟢 โหมดออฟไลน์: Playground เล่นคนเดียวได้ ไม่มีผู้เล่นออนไลน์',5000);return}for(let n=1;n<=6;n++){try{PGR=await roomNS.join('pg-'+n,{});break}catch(e){if(e&&e.code=='full')continue;say('⚠ เชื่อมต่อ Playground ไม่ได้ — เล่นแบบออฟไลน์ (ไม่เห็นผู้เล่นอื่น)',6000);return}}
 if(PGR)PGR.presence({nm:PNAME,cid:CID,lk:LINKS.map(l=>l.cid),x:+P.x.toFixed(2),z:+P.z.toFixed(2),y:0}).catch(()=>{})}
 function pgOff(){pg=0;pgNear=null;PGI.x=1e6;$('pgb').style.display='none';$('pg').style.display='none';for(const k in PGAV)PGAV[k].visible=false;for(const k in PGLINE)PGLINE[k].visible=false;if(PGR){try{PGR.leave()}catch(e){}PGR=null}}
 function pgLab(g,name){if(g.userData.lab)g.remove(g.userData.lab);g.userData.lab=mkLabel(name);g.add(g.userData.lab);g.userData.nm=name}
@@ -893,7 +910,7 @@ if(pr.inv&&pr.inv.to==me.peer&&pgInvSeen[p.peer]!=pr.inv.t){pgInvSeen[p.peer]=pr
 if(pgReq&&Date.now()-pgReq.t>30000){pgReq=null;PGR.presence({lq:null}).catch(()=>{});say('คำขอเชื่อมโยงหมดเวลา',3000)}}
 function pgPrompt(t,b){pq.push([t,b]);if($('lq').style.display!='flex')pgNext()}
 function pgNext(){const q=pq.shift();if(!q){$('lq').style.display='none';return}$('lqt').textContent=q[0];const bx2=$('lqb');bx2.innerHTML='';q[1].forEach(([t,f])=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{try{f()}catch(e){}pgNext()};bx2.appendChild(b)});$('lq').style.display='flex'}
-async function pgPlayWith(f,c){const p=PGR&&PGR.peers().find(q=>!q.isMe&&q.presence.cid==f.cid);if(!p){say('เพื่อนออฟไลน์ หรืออยู่คนละห้อง Playground',3500);return}if(mp){say('คุณอยู่ในห้องมัลติเพลเยอร์อยู่แล้ว',3000);return}
+async function pgPlayWith(f,c){if(OFFLINE_ONLY){say('รุ่นออฟไลน์: เล่นกับเพื่อนผ่าน Multiplayer ไม่ได้',4000);return}const p=PGR&&PGR.peers().find(q=>!q.isMe&&q.presence.cid==f.cid);if(!p){say('เพื่อนออฟไลน์ หรืออยู่คนละห้อง Playground',3500);return}if(mp){say('คุณอยู่ในห้องมัลติเพลเยอร์อยู่แล้ว',3000);return}
 const code=Math.random().toString(36).slice(2,6);try{RM=await roomNS.join('bat-'+code,{host:1,pub:false,meta:{name:PNAME+' & '+f.name,ch:'',started:0,bots:0}})}catch(e){say(wsErr(e),4000);return}
 mp={host:1,code,bots:0,pub:false,title:PNAME,start:c,auto:c};mpWire();RM.presence({r:'host',nm:PNAME,cid:CID}).catch(()=>{});PGR.presence({inv:{to:p.peer,code,c,t:Date.now()}}).catch(()=>{});
 addAct('🎮 ชวน '+f.name+' เล่น'+chLabel(c));$('pg').style.display='none';say('ส่งคำเชิญให้ '+f.name+' แล้ว — รอเพื่อนเข้าร่วม เกมจะเริ่มอัตโนมัติ',7000)}
@@ -903,9 +920,9 @@ function pgOpen(){$('pg').style.display='flex';pgSel=null;pgRender()}
 function pgRender(){const h=$('pgh'),c=$('pgc'),i=$('pgi');h.innerHTML='';c.innerHTML='';
 ['👥 ออนไลน์','🔗 เพื่อน','📜 ล่าสุด','✏️ ชื่อ'].forEach((t,k)=>{const b=document.createElement('button');b.textContent=t;if(k==pgTab)b.style.background='#b3202a';b.onclick=()=>{pgTab=k;pgSel=null;pgRender()};h.appendChild(b)});
 const bt=(t,f,par)=>{const x=document.createElement('button');x.textContent=t;x.onclick=f;(par||c).appendChild(x);return x};
-if(!PGR)bt('🔄 เชื่อมต่อ Playground อีกครั้ง',async()=>{i.textContent='กำลังเชื่อมต่อ...';await pgConnect();pgRender()});
+if(!PGR&&!OFFLINE_ONLY)bt('🔄 เชื่อมต่อ Playground อีกครั้ง',async()=>{i.textContent='กำลังเชื่อมต่อ...';await pgConnect();pgRender()});
 const ps=PGR?PGR.peers().filter(p=>!p.isMe&&p.presence.nm):[];
-if(pgTab==0){i.textContent=PGR?'🟢 เชื่อมต่อ Playground แล้ว · ผู้เล่นออนไลน์ '+ps.length+' คน — เชื่อมโยงเพื่อขอเป็นเพื่อน':'🔴 ยังไม่ได้เชื่อมต่อ Playground (ออฟไลน์)';
+if(pgTab==0){i.textContent=PGR?'🟢 เชื่อมต่อ Playground แล้ว · ผู้เล่นออนไลน์ '+ps.length+' คน — เชื่อมโยงเพื่อขอเป็นเพื่อน':'🟢 โหมดออฟไลน์ · เล่นคนเดียว · Multiplayer ไม่พร้อมใช้งาน';
 ps.forEach(p=>{const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;justify-content:space-between;align-items:center';const s=document.createElement('span');s.textContent='👤 '+p.presence.nm+(isLinked(p.presence.cid)?' ✓ เชื่อมโยงแล้ว':'');row.appendChild(s);if(!isLinked(p.presence.cid))bt('🔗 เชื่อมโยง',()=>{pgLink(p.peer);pgClose()},row);c.appendChild(row)})}
 else if(pgTab==1){if(pgSel){const f=LINKS.find(l=>l.cid==pgSel);if(!f){pgSel=null;return pgRender()}const on=!!ps.find(p=>p.presence.cid==f.cid);
 i.textContent='ชื่อผู้เล่น: '+f.name+' · '+(on?'🟢 ออนไลน์ (อยู่ใน Playground)':'⚪ ออฟไลน์')+' · เชื่อมโยงเมื่อ '+new Date(f.t).toLocaleDateString(LOCALE());
